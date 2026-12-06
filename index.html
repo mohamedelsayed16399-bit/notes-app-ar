@@ -48,9 +48,19 @@ button,[role="button"],input[type="button"],input[type="submit"],input[type="res
 <div class="row"><button class="btn" id="ckb">☑ قائمة</button><button class="btn" id="mic" aria-label="تسجيل صوتي">🎤</button><button class="btn p" id="save">حفظ</button><button class="btn" id="pn">📌 تثبيت</button><button class="btn" id="cp">نسخ</button><button class="btn d" id="del">حذف</button><button class="btn" id="cl">إلغاء</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
+/* muse-fix: safe storage wrapper — falls back to memory when localStorage is blocked */
+window.museLS=(function(){var mem={},ls=null;try{ls=window.localStorage;ls.setItem('__muse_t','1');ls.removeItem('__muse_t');}catch(e){ls=null;}
+function keys(){try{return ls?Object.keys(ls):Object.keys(mem);}catch(e){return Object.keys(mem);}}
+return{
+ getItem:function(k){try{var v=ls?ls.getItem(k):null;return v!==null&&v!==undefined?v:(k in mem?mem[k]:null);}catch(e){return k in mem?mem[k]:null;}},
+ setItem:function(k,v){mem[k]=String(v);try{if(ls)ls.setItem(k,v);}catch(e){}},
+ removeItem:function(k){delete mem[k];try{if(ls)ls.removeItem(k);}catch(e){}},
+ key:function(i){var ks=keys();return i<ks.length?ks[i]:null;},
+ get length(){return keys().length;}
+};})();
 const COLS=['#fde68a','#fecaca','#bbf7d0','#bfdbfe','#e9d5ff','#fed7aa'];
-let notes=JSON.parse(localStorage.getItem('notes5')||'[]'),cur=null,tag='',ec=COLS[0],ep=false;
-const save=()=>localStorage.setItem('notes5',JSON.stringify(notes));
+let notes;try{notes=JSON.parse(museLS.getItem('notes5')||'[]')}catch(e){}if(!Array.isArray(notes))notes=[];let cur=null,tag='',ec=COLS[0],ep=false;
+const save=()=>museLS.setItem('notes5',JSON.stringify(notes));
 function render(){const q=$('q').value.trim().toLowerCase();
  const tags=[...new Set(notes.filter(n=>!n.del).map(n=>n.tag).filter(Boolean))];
  $('tags').innerHTML='';[['','الكل'],...tags.map(t=>[t,t])].forEach(([v,l])=>{const b=document.createElement('button');b.className='chip'+(tag===v?' on':'');b.textContent=l;b.onclick=()=>{tag=v;render()};$('tags').appendChild(b)});
@@ -90,8 +100,8 @@ function showTrash(){const T=$('trash');const d=notes.filter(n=>n.del).sort((a,b
 $('trb').onclick=showTrash;
 // theme
 function theme(l){document.body.classList.toggle('light',l);document.querySelector('meta[name=theme-color]').content=l?'#f1f5f9':'#111827'}
-try{theme(localStorage.getItem('notesTheme')==='l')}catch(e){}
-$('thm').onclick=()=>{const l=!document.body.classList.contains('light');theme(l);try{localStorage.setItem('notesTheme',l?'l':'d')}catch(e){}};
+try{theme(museLS.getItem('notesTheme')==='l')}catch(e){}
+$('thm').onclick=()=>{const l=!document.body.classList.contains('light');theme(l);try{museLS.setItem('notesTheme',l?'l':'d')}catch(e){}};
 // backup
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:5,notes:notes.filter(n=>!n.del)})],{type:'application/json'}));a.download='notes-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('اتحفظت نسخة احتياطية')};
 $('imp').onclick=()=>$('fi').click();
