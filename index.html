@@ -38,7 +38,7 @@ body.light .chip.on,body.light .btn.p,body.light #fab{color:#fff}
 .tr{background:var(--card);border-radius:14px;padding:12px;display:flex;gap:8px;align-items:center}.tr div{flex:1;min-width:0}.tr small{color:var(--mut)}.tr button{padding:8px 12px;border-radius:10px;border:0;background:var(--ac);color:#06283d;font-weight:700}.tr button.x{background:#7f1d1d;color:#fff}
 #cnt{color:var(--mut);font-size:13px}
 </style></head><body>
-<header><h1>📝 مذكرتي</h1><input id="q" placeholder="ابحث في الملاحظات..."><div id="tags"></div><div class="tb"><button id="thm" title="الوضع">🌓</button><button id="trb" title="المحذوفات">🗑</button><button id="exp" title="نسخة احتياطية">⬇</button><button id="imp" title="استرجاع نسخة">⬆</button></div><input type="file" id="fi" accept=".json" hidden></header>
+<header><h1>📝 مذكرتي</h1><div style="display:flex;gap:8px"><input id="q" placeholder="ابحث في الملاحظات..." style="flex:1"><button id="vq" title="بحث صوتي" style="padding:0 16px;border-radius:14px;border:0;background:var(--card);color:var(--tx);font-size:18px">🎤</button></div><div id="tags"></div><div class="tb"><button id="thm" title="الوضع">🌓</button><button id="trb" title="المحذوفات">🗑</button><button id="exp" title="نسخة احتياطية">⬇</button><button id="imp" title="استرجاع نسخة">⬆</button></div><input type="file" id="fi" accept=".json" hidden></header>
 <div id="list"></div><div id="toast"></div><div id="trash"></div><div id="empty">لا توجد ملاحظات بعد<br>اضغط + لإضافة أول ملاحظة</div>
 <button id="fab" aria-label="جديد">+</button>
 <div id="ed"><input id="t" placeholder="العنوان"><textarea id="b" placeholder="اكتب ملاحظتك..."></textarea>
@@ -96,6 +96,8 @@ $('imp').onclick=()=>$('fi').click();
 $('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),a=Array.isArray(o)?o:o.notes;if(!Array.isArray(a))throw 0;let c=0;a.forEach(x=>{if(x&&(x.t||x.b)&&!notes.some(n=>n.id===x.id&&n.b===x.b)){notes.push(Object.assign({},x,{id:x.id||Date.now()+c}));c++}});save();render();toast('اتضاف '+c+' ملاحظة')}catch(_){toast('الملف مش صالح')}};r.readAsText(f);e.target.value=''};
 // voice
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rc=null;if(!SR)$('mic').style.display='none';else $('mic').onclick=()=>{if(rc){rc.stop();return}rc=new SR();rc.lang='ar-EG';rc.interimResults=false;rc.continuous=true;$('mic').textContent='⏹';rc.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript+' ';const b=$('b');b.value+=(b.value&&!/\s$/.test(b.value)?' ':'')+t.trim();cnt()};rc.onend=()=>{rc=null;$('mic').textContent='🎤'};rc.onerror=()=>{};try{rc.start()}catch(e){rc=null;$('mic').textContent='🎤'}}}
+// voice search: speak into the search box (same recognizer pattern as dictation)
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let vc=null;if(!SR)$('vq').style.display='none';else $('vq').onclick=()=>{if(vc){vc.stop();return}vc=new SR();vc.lang='ar-EG';vc.interimResults=false;vc.continuous=false;$('vq').textContent='⏹';vc.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript+' ';t=t.trim();if(t){$('q').value=t;render()}};vc.onend=()=>{vc=null;$('vq').textContent='🎤'};vc.onerror=()=>{};try{vc.start()}catch(e){vc=null;$('vq').textContent='🎤'}}}
 window.NT={notes:()=>notes,showTrash,fillBody};
 render();
 </script><script>
