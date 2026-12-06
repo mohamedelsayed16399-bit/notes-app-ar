@@ -37,13 +37,15 @@ body.light .chip.on,body.light .btn.p,body.light #fab{color:#fff}
 #trash{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding:14px;gap:10px;z-index:12;overflow:auto}#trash.show{display:flex}
 .tr{background:var(--card);border-radius:14px;padding:12px;display:flex;gap:8px;align-items:center}.tr div{flex:1;min-width:0}.tr small{color:var(--mut)}.tr button{padding:8px 12px;border-radius:10px;border:0;background:var(--ac);color:#06283d;font-weight:700}.tr button.x{background:#7f1d1d;color:#fff}
 #cnt{color:var(--mut);font-size:13px}
+</style><style>/* simfix-2026-12-06 tap targets: min touch size 44x44px (simulation #5) */
+button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:44px}
 </style></head><body>
-<header><h1>📝 مذكرتي</h1><div style="display:flex;gap:8px"><input id="q" placeholder="ابحث في الملاحظات..." style="flex:1"><button id="vq" title="بحث صوتي" style="padding:0 16px;border-radius:14px;border:0;background:var(--card);color:var(--tx);font-size:18px">🎤</button></div><div id="tags"></div><div class="tb"><button id="thm" title="الوضع">🌓</button><button id="trb" title="المحذوفات">🗑</button><button id="exp" title="نسخة احتياطية">⬇</button><button id="imp" title="استرجاع نسخة">⬆</button></div><input type="file" id="fi" accept=".json" hidden></header>
+<header><h1>📝 مذكرتي</h1><div style="display:flex;gap:8px"><input id="q" placeholder="ابحث في الملاحظات..." style="flex:1"><button id="vq" title="بحث صوتي" style="padding:0 16px;border-radius:14px;border:0;background:var(--card);color:var(--tx);font-size:18px" aria-label="بحث صوتي">🎤</button></div><div id="tags"></div><div class="tb"><button id="thm" title="الوضع" aria-label="الوضع الليلي/النهاري">🌓</button><button id="trb" title="المحذوفات" aria-label="المحذوفات">🗑</button><button id="exp" title="نسخة احتياطية" aria-label="نسخة احتياطية">⬇</button><button id="imp" title="استرجاع نسخة" aria-label="استرجاع نسخة">⬆</button></div><input type="file" id="fi" accept=".json" hidden></header>
 <div id="list"></div><div id="toast"></div><div id="trash"></div><div id="empty">لا توجد ملاحظات بعد<br>اضغط + لإضافة أول ملاحظة</div>
 <button id="fab" aria-label="جديد">+</button>
 <div id="ed"><input id="t" placeholder="العنوان"><textarea id="b" placeholder="اكتب ملاحظتك..."></textarea>
 <input id="tg" placeholder="وسم (مثال: عمل، دراسة)"><div class="row" id="cols"></div><div id="cnt"></div>
-<div class="row"><button class="btn" id="ckb">☑ قائمة</button><button class="btn" id="mic">🎤</button><button class="btn p" id="save">حفظ</button><button class="btn" id="pn">📌 تثبيت</button><button class="btn" id="cp">نسخ</button><button class="btn d" id="del">حذف</button><button class="btn" id="cl">إلغاء</button></div></div>
+<div class="row"><button class="btn" id="ckb">☑ قائمة</button><button class="btn" id="mic" aria-label="تسجيل صوتي">🎤</button><button class="btn p" id="save">حفظ</button><button class="btn" id="pn">📌 تثبيت</button><button class="btn" id="cp">نسخ</button><button class="btn d" id="del">حذف</button><button class="btn" id="cl">إلغاء</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
 const COLS=['#fde68a','#fecaca','#bbf7d0','#bfdbfe','#e9d5ff','#fed7aa'];
