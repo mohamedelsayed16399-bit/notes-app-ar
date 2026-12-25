@@ -1,5 +1,5 @@
 // service worker — التحديثات توصل للمستخدم على طول، والأوفلاين لسه شغال
-const CACHE = 'notes-app-ar-v10';
+const CACHE = 'notes-app-ar-v11';
 const PREFIX = 'notes-app-ar-';
 const CORE = ['./', './index.html', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon.svg', './install.js', './manifest.json'];
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE; }
@@ -30,6 +30,6 @@ self.addEventListener('fetch', (e) => {
       const cp = res.clone();
       caches.open(CACHE).then((c) => c.put(req, cp).catch(() => {}));
       return res;
-    })).catch(() => caches.match('./index.html'))
+    })).catch(() => new Response('offline', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))
   );
 });
